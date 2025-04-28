@@ -301,12 +301,20 @@ public class Main {
         public static final Scanner SCANNER = new Scanner(System.in);
 
         /**
-         * Scans an int and returns it.
+         * Scans an int and returns it. Makes sure the user entered an int, if not asking again for input.
          */
         public static int scanInt() {
-            int num = Util.SCANNER.nextInt();
-            Util.SCANNER.nextLine(); // Clean the line for next scans
-            return num;
+            while (true) {
+                try {
+                    int num = Util.SCANNER.nextInt();
+                    Util.SCANNER.nextLine(); // Clean the line for next scans
+                    return num;
+                }
+                catch (Exception e) {
+                    System.out.println("Please enter an int!!!");
+                    Util.SCANNER.nextLine(); // Clear the bad input!
+                }
+            }
         }
 
         /**
