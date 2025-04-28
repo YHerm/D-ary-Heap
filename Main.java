@@ -113,7 +113,17 @@ public class Main {
          * and then invokes the `changeD()` method to adjust the heap's branching factor ('d').
          */
         private void buildDHeap() {
-            scanValidArray();
+            boolean validInput = false;
+
+            while (!validInput) {
+                try {
+                    scanValidArray();
+                    validInput = true;
+                }
+                catch (Exception e) {
+                    System.out.println("Invalid input! (please check for double spaces or non-int numbers).");
+                }
+            }
             changeD();
         }
 
@@ -125,9 +135,9 @@ public class Main {
          * <p>
          * The heap size is adjusted based on the number of valid values entered.
          */
-        private void scanValidArray() {
+        private void scanValidArray() throws Exception {
             System.out.println(
-                "Enter values: 1 2 3 ... 23. " +
+                "Enter values with space inbetween: 1 2 3 ... 23. " +
                     "You can enter at most 1000 values (more values will be ignored). " +
                     "Each value should be at most 4 digits (values with more digits will be ignored). "
             );
