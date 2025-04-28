@@ -187,8 +187,13 @@ public class Main {
 
         /**
          * Removing the max value from the heap, then fixing the heap to keep its validity.
+         * If the heap is empty, showing a message to the user and canceling.
          */
         public void extractMax() {
+            if (heapSize < 1) {
+                System.out.println("No elements to extract!!!");
+                return;
+            }
             heap[0] = heap[heapSize - 1];
             heapSize--;
             heapifyDown(heap, 0, d, heapSize);
