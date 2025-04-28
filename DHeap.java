@@ -12,23 +12,37 @@ public class DHeap {
         buildDHeap();
     }
 
+    /**
+     * Builds the D-ary heap by scanning an array of values and setting up the heap.
+     * This method first calls the `scanValidArray()` function to get the values from the user
+     * and then invokes the `changeD()` method to adjust the heap's branching factor ('d').
+     */
     private void buildDHeap() {
         scanValidArray();
         changeD();
     }
 
+    /**
+     * Prompts the user to enter an array of values, validates the input, and stores
+     * the valid values in the heap. It ensures that no more than 1000 values are accepted,
+     * and that each value has at most 4 digits. Invalid values are ignored, and a counter
+     * keeps track of how many values were ignored.
+     * <p>
+     * The heap size is adjusted based on the number of valid values entered.
+     */
     private void scanValidArray() {
         System.out.println(
             "Enter values: 1 2 3 ... 23. " +
                 "You can enter at most 1000 values (more values will be ignored). " +
                 "Each value should be at most 4 digits (values with more digits will be ignored). "
         );
-        String input = Util.SCANNER.nextLine();
+        String input = Util.SCANNER.nextLine(); // String line contains all numbers with spaces in between.
 
-        String[] parts = input.split(" ");
+        String[] parts = input.split(" "); // Array of the numbers as strings.
+        // Set the heapSize the min value between the number of scanned numbers and max value allowed to enter.
         heapSize = Math.min(parts.length, MAX_SIZE);
 
-        int ignoredValuesCounter = 0;
+        int ignoredValuesCounter = 0; // counter of non-valid values enter
         for (int i = 0; i < heapSize; i++) {
             int currentValue = Integer.parseInt(parts[i]);
             if (!isValid(currentValue)) {
@@ -38,9 +52,15 @@ public class DHeap {
                 heap[i - ignoredValuesCounter] = currentValue;
             }
         }
-        heapSize -= ignoredValuesCounter;
+        heapSize -= ignoredValuesCounter; // adjust heapSize to ignore non-valid values.
     }
 
+    /**
+     * Prompts the user to enter a positive integer value for 'd'.
+     * The method ensures that 'd' is a valid, positive integer before proceeding.
+     * After getting a valid value for 'd', the heap is reconstructed with the new 'd' value
+     * by calling `buildDHeapFromArray`.
+     */
     public void changeD() {
         do {
             d = Util.scanIntWithMessage("Enter d... 'd' must be positive integer.");
@@ -50,6 +70,14 @@ public class DHeap {
         buildDHeapFromArray(heap, d, heapSize);
     }
 
+    /**
+     * Inserts a new value into the heap after validating that the value has at most
+     * 4 digits. The value is added to the heap array, and the heap property is restored
+     * by calling `heapifyUp`, which ensures that the heap structure remains valid
+     * after the insertion.
+     * <p>
+     * The heap size is incremented after the insertion.
+     */
     public void insert() {
         int x;
         do {
@@ -62,12 +90,19 @@ public class DHeap {
         heapSize++;
     }
 
+    /**
+     * Removing the max value from the heap, then fixing the heap to keep its validity.
+     */
     public void extractMax() {
         heap[0] = heap[heapSize - 1];
         heapSize--;
         heapifyDown(heap, 0, d, heapSize);
     }
 
+    /**
+     * Prints the heap with separation between levels.
+     * Example of d=2 heap: "9   8 7     4 5 2 1"
+     */
     public void print() {
         int pointer = 0;
         int valuesOnCurrentLevel = 1;
@@ -85,7 +120,12 @@ public class DHeap {
         System.out.println();
     }
 
-
+    /**
+     * Rebuilds a D-ary heap from an array of values, ensuring that the heap property
+     * is maintained. The method performs a bottom-up heapification process, starting from
+     * the last non-leaf node and applying the `heapifyDown` operation to each node to
+     * restore the heap structure.
+     */
     private static void buildDHeapFromArray(int[] heap, int d, int heapSize) {
         int lastNonLeaf = (heapSize - 2) / d;
         for (int i = lastNonLeaf; i >= 0; i--) {
@@ -93,6 +133,9 @@ public class DHeap {
         }
     }
 
+    /**
+     * Gets an element in the heap, and moving it upwards until it's bigger than all of his sons.
+     */
     private static void heapifyUp(int[] heap, int i, int d) {
         int fatherIndex = getFatherIndex(i, d);
         while (i > 0 && heap[i] > heap[fatherIndex]) {
@@ -103,13 +146,16 @@ public class DHeap {
         }
     }
 
+    /**
+     * Gets an element in the heap, and moving it downwards until it's smaller than his father.
+     */
     private static void heapifyDown(int[] heap, int i, int d, int length) {
-        int biggestSonIndex = getBiggestSonIndex(heap, getFirstSonIndex(i, d), d, length);
+        int biggestSonIndex = getBiggestSonIndex(heap, i, d, length);
         while (biggestSonIndex < length && heap[i] < heap[biggestSonIndex]) {
             swap(heap, i, biggestSonIndex);
             i = biggestSonIndex;
 
-            biggestSonIndex = getBiggestSonIndex(heap, getFirstSonIndex(i, d), d, length);
+            biggestSonIndex = getBiggestSonIndex(heap, i, d, length);
         }
     }
 
@@ -119,9 +165,13 @@ public class DHeap {
         heap[index2] = value;
     }
 
-    private static int getBiggestSonIndex(int[] heap, int firstSon, int d, int heapSize) {
-        int maxI = firstSon;
-        for (int i = firstSon + 1; i - firstSon < d && i < heapSize; i++) {
+    /**
+     * Gets a father index in the heap and returns the index of the son with the biggest value.
+     */
+    private static int getBiggestSonIndex(int[] heap, int fatherIndex, int d, int heapSize) {
+        int firstSonIndex = getFirstSonIndex(fatherIndex, d);
+        int maxI = firstSonIndex;
+        for (int i = firstSonIndex + 1; i - firstSonIndex < d && i < heapSize; i++) {
             if (heap[i] > heap[maxI]) {
                 maxI = i;
             }
@@ -129,14 +179,17 @@ public class DHeap {
         return maxI;
     }
 
-    private static int getFatherIndex(int i, int d) {
-        return i / d;
+    private static int getFatherIndex(int sonIndex, int d) {
+        return sonIndex / d;
     }
 
-    private static int getFirstSonIndex(int i, int d) {
-        return d * i + 1;
+    private static int getFirstSonIndex(int fatherIndex, int d) {
+        return d * fatherIndex + 1;
     }
 
+    /**
+     * Returns if the given value is valid (in the permitted range).
+     */
     private static boolean isValid(int value) {
         return value < MAX_VALUE && value > -MAX_VALUE;
     }
