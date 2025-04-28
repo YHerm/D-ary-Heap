@@ -43,7 +43,7 @@ public class DHeap {
 
     public void changeD() {
         do {
-            d = Util.scanIntWithMessage("Enter d... 'd' must be positive integer");
+            d = Util.scanIntWithMessage("Enter d... 'd' must be positive integer.");
         }
         while (d <= 0);
 
@@ -105,7 +105,7 @@ public class DHeap {
 
     private static void heapifyDown(int[] heap, int i, int d, int length) {
         int biggestSonIndex = getBiggestSonIndex(heap, getFirstSonIndex(i, d), d, length);
-        while (biggestSonIndex != length && heap[i] < heap[biggestSonIndex]) {
+        while (biggestSonIndex < length && heap[i] < heap[biggestSonIndex]) {
             swap(heap, i, biggestSonIndex);
             i = biggestSonIndex;
 
