@@ -15,14 +15,26 @@ public class DHeap {
         System.out.println("enter d...");
         this.d = Util.scanInt();
 
-        System.out.println("enter values: 1 2 3 ... 23");
+        System.out.println(
+            "enter values: 1 2 3 ... 23. " +
+                "You can enter at most 1000 values (more values will be ignored). " +
+                "Each value should be at most 4 digits (values with more digits will be ignored). "
+        );
         String input = Util.SCANNER.nextLine();
 
         String[] parts = input.split(" ");
-        heapSize = parts.length;
+        heapSize = Math.min(parts.length, MAX_SIZE);
 
-        for (int i = 0; i < heapSize; i++) {
-            heap[i] = Integer.parseInt(parts[i]);
+        int ignoredValuesCounter = 0;
+        for (int i = 0; i < heapSize + ignoredValuesCounter; i++) {
+            int currentValue = Integer.parseInt(parts[i]);
+            if (currentValue >= 10000 || currentValue <= -10000) {
+                ignoredValuesCounter++;
+                heapSize--;
+            }
+            else {
+                heap[i - ignoredValuesCounter] = currentValue;
+            }
         }
 
         int lastNonLeaf = (heapSize - 2) / d;
@@ -43,8 +55,12 @@ public class DHeap {
 
 
     public void insert() {
-        System.out.println("Enter number to insert...");
-        int x = Util.scanInt();
+        int x;
+        do {
+            System.out.println("Enter number to insert... The number must have at most 4 digits!");
+            x = Util.scanInt();
+        }
+        while (x >= 10000 || x <= -10000);
 
         heap[heapSize] = x;
         heapifyUp(heap, heapSize, d);
