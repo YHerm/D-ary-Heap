@@ -1,6 +1,7 @@
 public class DHeap {
 
     private static final int MAX_SIZE = 1000;
+    private static final int MAX_VALUE = 9999;
 
     private final int[] heap;
     private int d;
@@ -12,11 +13,13 @@ public class DHeap {
     }
 
     private void buildDHeap() {
-        System.out.println("enter d...");
-        this.d = Util.scanInt();
+        scanValidArray();
+        changeD();
+    }
 
+    private void scanValidArray() {
         System.out.println(
-            "enter values: 1 2 3 ... 23. " +
+            "Enter values: 1 2 3 ... 23. " +
                 "You can enter at most 1000 values (more values will be ignored). " +
                 "Each value should be at most 4 digits (values with more digits will be ignored). "
         );
@@ -26,41 +29,33 @@ public class DHeap {
         heapSize = Math.min(parts.length, MAX_SIZE);
 
         int ignoredValuesCounter = 0;
-        for (int i = 0; i < heapSize + ignoredValuesCounter; i++) {
+        for (int i = 0; i < heapSize; i++) {
             int currentValue = Integer.parseInt(parts[i]);
-            if (currentValue >= 10000 || currentValue <= -10000) {
+            if (!isValid(currentValue)) {
                 ignoredValuesCounter++;
-                heapSize--;
             }
             else {
                 heap[i - ignoredValuesCounter] = currentValue;
             }
         }
-
-        int lastNonLeaf = (heapSize - 2) / d;
-        for (int i = lastNonLeaf; i >= 0; i--) {
-            heapifyDown(heap, i, d, heapSize);
-        }
+        heapSize -= ignoredValuesCounter;
     }
 
     public void changeD() {
-        System.out.println("Enter the new d...");
-        d = Util.scanInt();
-
-        int lastNonLeaf = (heapSize - 2) / d;
-        for (int i = lastNonLeaf; i >= 0; i--) {
-            heapifyDown(heap, i, d, heapSize);
+        do {
+            d = Util.scanIntWithMessage("Enter d... 'd' must be positive integer");
         }
-    }
+        while (d <= 0);
 
+        buildDHeapFromArray(heap, d, heapSize);
+    }
 
     public void insert() {
         int x;
         do {
-            System.out.println("Enter number to insert... The number must have at most 4 digits!");
-            x = Util.scanInt();
+            x = Util.scanIntWithMessage("Enter number to insert... The number must have at most 4 digits!");
         }
-        while (x >= 10000 || x <= -10000);
+        while (!isValid(x));
 
         heap[heapSize] = x;
         heapifyUp(heap, heapSize, d);
@@ -90,6 +85,13 @@ public class DHeap {
         System.out.println();
     }
 
+
+    private static void buildDHeapFromArray(int[] heap, int d, int heapSize) {
+        int lastNonLeaf = (heapSize - 2) / d;
+        for (int i = lastNonLeaf; i >= 0; i--) {
+            heapifyDown(heap, i, d, heapSize);
+        }
+    }
 
     private static void heapifyUp(int[] heap, int i, int d) {
         int fatherIndex = getFatherIndex(i, d);
@@ -133,6 +135,10 @@ public class DHeap {
 
     private static int getFirstSonIndex(int i, int d) {
         return d * i + 1;
+    }
+
+    private static boolean isValid(int value) {
+        return value < MAX_VALUE && value > -MAX_VALUE;
     }
 
 }

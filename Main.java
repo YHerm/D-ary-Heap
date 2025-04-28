@@ -1,39 +1,50 @@
 public class Main {
 
     public static void main(String... args) {
+        startActionRequest();
+    }
+
+    private static void startActionRequest() {
         DHeap heap = null;
-        Action action = getAction();
+        Action currentAction = getAction();
 
-        while (action != Action.QUIT) {
+        while (currentAction != Action.QUIT) {
             if (heap == null) {
-                if (action == Action.BUILD_HEAP) {
-                    heap = new DHeap();
-                    heap.print();
-                } else {
-                    System.out.println("You must '" + Action.BUILD_HEAP + "' first!!!");
-                }
+                heap = handleNullHeap(currentAction);
+            } else {
+                handleValidHeap(heap, currentAction);
             }
-            else {
-                switch (action) {
-                    case CHANGE_D -> heap.changeD();
-                    case EXTRACT_MAX -> heap.extractMax();
-                    case INSERT -> heap.insert();
-                    case PRINT -> heap.print();
-                }
-                heap.print();
-            }
-
-            action = getAction();
+            currentAction = getAction();
         }
     }
 
+    private static DHeap handleNullHeap(Action currentAction) {
+        if (currentAction == Action.BUILD_HEAP) {
+            DHeap heap = new DHeap();
+            heap.print();
+            return heap;
+        } else {
+            System.out.println("You must '" + Action.BUILD_HEAP + "' first!!!");
+            return null;
+        }
+    }
+
+    private static void handleValidHeap(DHeap heap, Action currentAction) {
+        switch (currentAction) {
+            case BUILD_HEAP -> System.out.println("You already built a heap...");
+            case CHANGE_D -> heap.changeD();
+            case EXTRACT_MAX -> heap.extractMax();
+            case INSERT -> heap.insert();
+            case PRINT -> heap.print();
+        }
+        heap.print();
+    }
+
     private static Action getAction() {
-        System.out.println("Enter action number: \n" + Action.ACTIONS_MENU);
-        int key = Util.scanInt();
+        int key = Util.scanIntWithMessage("Enter action number: \n" + Action.ACTIONS_MENU);
 
         while (key < 1 || key > Action.values().length) {
-            System.out.println("Didn't recognize the give key!!! Please enter a new key...");
-            key = Util.scanInt();
+            key = Util.scanIntWithMessage("Didn't recognize the give key!!! Please enter a new key...");
         }
 
         return Action.values()[key - 1];

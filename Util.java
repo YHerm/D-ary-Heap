@@ -10,4 +10,9 @@ public class Util {
         return num;
     }
 
+    public static int scanIntWithMessage(String msg) {
+        System.out.println(msg);
+        return scanInt();
+    }
+
 }
