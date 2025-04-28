@@ -7,7 +7,7 @@ public class Main {
         while (action != Action.QUIT) {
             switch (action) {
                 case BUILD_HEAP -> heap = new DHeap();
-                case CHANGE_D -> System.out.println("none");
+                case CHANGE_D -> heap.changeD();
                 case EXTRACT_MAX -> heap.extractMax();
                 case INSERT -> heap.insert();
                 case PRINT -> heap.print();

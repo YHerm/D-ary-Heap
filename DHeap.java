@@ -31,6 +31,17 @@ public class DHeap {
         }
     }
 
+    public void changeD() {
+        System.out.println("Enter the new d...");
+        d = Util.scanInt();
+
+        int lastNonLeaf = (heapSize - 2) / d;
+        for (int i = lastNonLeaf; i >= 0; i--) {
+            heapifyDown(heap, i, d, heapSize);
+        }
+    }
+
+
     public void insert() {
         System.out.println("Enter number to insert...");
         int x = Util.scanInt();
@@ -105,7 +116,7 @@ public class DHeap {
     }
 
     private static int getFirstSonIndex(int i, int d) {
-        return i * d;
+        return d * i + 1;
     }
 
 }
